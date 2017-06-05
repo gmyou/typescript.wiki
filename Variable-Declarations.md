@@ -22,7 +22,6 @@ for (let i = 0; i < 10; i++) {
 ```
 
 * https://github.com/gmyou/typescript/commit/cf4d1ce7ee97c26367fb0e4431b67b3f4d0e2e79
-* https://github.com/gmyou/typescript/blob/e2f8504a0af14cb8004040c875c23505879e830d/variable-declarations/capturing-quirks.ts
 
 ## const
 다시 할당은 안되나 참조값은 변경 가능
