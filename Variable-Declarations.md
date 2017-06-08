@@ -109,3 +109,15 @@ kitty.numLives--;
 
 ## Destructuring
 [MDN](https://developer.mozilla.org/ko-KR/docs/Web/JavaScript/Reference/Operators/Destructuring_assignment)
+
+```javascript
+let input = [1, 2];
+let [first, second] = input;
+console.log(first); // outputs 1
+console.log(second); // outputs 2
+```
+```javascript
+let [first, ...rest] = [1, 2, 3, 4];
+console.log(first); // outputs 1
+console.log(rest); // outputs [ 2, 3, 4 ]
+```
