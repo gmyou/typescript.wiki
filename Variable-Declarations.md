@@ -22,7 +22,60 @@ for (let i = 0; i < 10; i++) {
 }
 ```
 >let 선언문은 루프의 일부로 선언 될 때 크게 다른 행동을 합니다. 루프 자체에 새로운 환경을 도입하기보다는 이러한 선언은 반복마다 새로운 Scope을 만듭니다. 어쨌든 IIFE를 사용하여이 작업을 수행했던 이전의 setTimeout 예제를 let 선언을 이용하여 변경할 수 있습니다.
-* https://github.com/gmyou/typescript/commit/cf4d1ce7ee97c26367fb0e4431b67b3f4d0e2e79
+
+## 재선언 과 Shadow
+>var 선언자를 이용한 변수선언은 선언 횟수가 중요하지 않습니다.
+```javascript
+function f(x) {
+    var x;
+    var x;
+    if (true) {
+        var x;
+    }
+}
+```
+>위의 예제에서 x의 모든 선언은 실제로 같은 x를 참조하며 이것은 완벽하게 유효합니다. 이런 방식의 코딩은 종종 버그의 원인이되곤 합니다. 하지만 let 선언자를 이용한 변수 선언은 이러한 방식을 허용하지 않습니다.
+```javascript
+let x = 10;
+let x = 20; // error: 같은 Scope 내에서 변수 'x'를 재선언 할 수 없습니다.
+```
+>아래 예제와 같이 Block-scope 변수가 아니어도 변수의 재선언시 Typescript에서 문제가 있음을 알려줍니다.
+```javascript
+function f(x) {
+    let x = 100; // error: parameter 변수 선언에 간섭하고 있습니다.
+}
+function g() {
+    let x = 100;
+    var x = 100; // error: 변수 'x'를 두개 선언할 수 없습니다.
+}
+```
+>하지만 Block-scope 변수가 Function-scope에 절대로 선언 될 수 없다는 말은 아닙니다. 블록 범위 변수는 뚜렷하게 다른 블록 내에서 선언되어야만 합니다.
+```javascript
+function f(condition, x) {
+    if (condition) {
+        let x = 100;
+        return x;
+    }
+    return x;
+}
+f(false, 0); // returns '0'
+f(true, 0);  // returns '100'
+```
+>중첩 된 Scope에 기존의 변수 이름을 사용하는 것을 Shadow라고합니다. 하지만 우발적으로 Shadow를 사용할 경우 버그를 유발할 수 있기 때문에 양날의 검일수 있습니다. 아래의 예제는 let 변수를 사용하여 이전에 작성했던 sumMatrix 함수를 다시 작성했습니다.
+```javascript
+function sumMatrix(matrix: number[][]) {
+    let sum = 0;
+    for (let i = 0; i < matrix.length; i++) {
+        var currentRow = matrix[i];
+        for (let i = 0; i < currentRow.length; i++) {
+            sum += currentRow[i];
+        }
+    }
+    return sum;
+}
+```
+>이 버전의 for loop는 실제로 내부 for loop의 i가 외부 for loop의 i를 Shadow 하기 때문에 실제로 합계를 올바르게 수행합니다.
+>일부 코드에서 Shadow가 필요할 수도 있지만 일반적으로 더 명확한 코드를 작성하기 위해 Shadow는 피해야합니다. 
 
 ## const
 다시 할당은 안되나 참조값은 변경 가능
