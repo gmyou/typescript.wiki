@@ -140,3 +140,7 @@ let { a, b } = o;
 ({ a, b } = { a: "baz", b: 101 });
 ```
 **()** 주목
+```javascript
+let { a, ...passthrough } = o;
+let total = passthrough.b + passthrough.c.length;
+```
