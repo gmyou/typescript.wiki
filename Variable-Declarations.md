@@ -106,3 +106,6 @@ kitty.numLives--;
 >최소 권한의 원칙(Principle of least privilege)을 적용하면 수정하려는 모든 선언은 const를 사용해야 합니다. 변수에 write 할 필요가 없는 경우, 같은 코드를 이용하여 협업하는 사람들이 자동으로 객체에 값을 쓰지 않아야 하는 경우, 변수에 실제로 재 할당이 필요하는지 등의 여부를 고려해야합니다. const를 사용하면 데이터 흐름에 대해 추론 할 때 코드를 더 예측 가능하게 만듭니다.
 
 >많은 사용자들은 간결함을 선호 할 것 이기 때문에 var는 더이상 사용하지 않고 let을 사용할 것입니다. 이 핸드북의 대부분은 let 선언문을 사용합니다.
+
+## Destructuring
+[MDN](https://developer.mozilla.org/ko-KR/docs/Web/JavaScript/Reference/Operators/Destructuring_assignment)
