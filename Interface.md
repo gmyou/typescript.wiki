@@ -44,3 +44,35 @@ let myArray: ReadonlyStringArray = ["Alice", "Bob"];
 myArray[2] = "Mallory"; // error!
 ```
 _Index signature_ 이 읽기 전용이기 때문에 `myArray[2]`에 값을 설정할 수 없습니다.
+
+
+[별해](https://hyunseob.github.io/2016/10/17/typescript-interface/)
+
+JavaScript의 객체는 프로퍼티 접근자(Property accessor)를 두 가지 제공한다. 하나는 점 표기법(Dot notation)이고, 다른 하나는 괄호 표기법(Bracket notation)이다. 기본적으로 점 표기법을 자주 사용하기는 하지만, 동적으로 프로퍼티에 접근하려는 경우 문자열으로 프로퍼티에 접근할 수 있는 괄호 표기법을 사용하기도 한다.
+
+그러나 TypeScript는 괄호 표기법으로 프로퍼티에 접근하려고 하면 애로사항이 꽃 핀다. 다음의 코드를 보자
+
+```typescript
+const dict = {
+  foo: 1,
+  bar: 2
+};
+Object.keys(dict)
+.forEach(k => console.log(dict[k]));
+```
+예제가 조금 이상하긴 하지만 JavaScript 개발을 조금이라도 해봤다면 동적으로 프로퍼티에 접근하는 상황이 종종 있었을 것이다. JavaScript에서 이 코드는 정상적으로 동작한다. 그러나 TypeScript에서는 dict의 프로퍼티를 동적으로 접근하는 부분(`console.log` 인자 부분)에서 `error: Index signature of object type implicitly has an 'any' type.` 이라는 에러가 나면서 컴파일이 되지 않는다.1 TypeScript가 괄호 표기법을 제공하지 않는 것은 아니지만, 동적인 키 값을 사용하게 되면 에러가 발생한다.
+
+에러 원인은 간단하다. 어떤 타입의 프로퍼티에 접근하는 지 알 수 없기 때문에 리턴 값을 묵시적으로 `any` 타입으로 변환하므로 에러를 띄우는 것이다. 이를 해결하기 위해서는 `noImplicitAny` 값을 `false`로 바꾸던지, 객체 자체를 _Indexable_ 하게 만드는 방법밖에 없다. 객체를 `Indexable` 하게 만드려면 인덱스 시그니처(Index signature)를 사용하면 된다.
+
+```typescript
+interface Indexable {
+  [key: string]: any;
+}
+const dict: Indexable = {
+  foo: 1,
+  bar: 2
+};
+Object.keys(dict)
+.forEach(k => console.log(dict[k])); // OK
+```
+위에 새로 추가된 인터페이스 내부 `[key: string]: any`라는 문장이 바로 인덱스 시그니처다. 괄호 표현법과 함께 `string`으로 접근하게 되면 `any`타입의 무언가를 돌려줄 것이라는 의미다. 여기서는 묵시적으로 `any` 타입을 리턴하지 않으므로 에러가 발생하지 않는다. 하지만 키 값으로 `number`나 `Symbol` 같은 다른 타입을 넘기게 되면 다시 에러가 발생하기 때문에 마찬가지로 필요하다면 인덱스 시그니처를 정의해야 한다.
