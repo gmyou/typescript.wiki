@@ -144,3 +144,87 @@ let { a, b } = o;
 let { a, ...passthrough } = o;
 let total = passthrough.b + passthrough.c.length;
 ```
+### Property 재명명(renaming)
+```javascript
+let { a: newName1, b: newName2 } = o;
+```
+```javascript
+let newName1 = o.a;
+let newName2 = o.b;
+```
+```javascript
+console.log(o.a, o.b);
+console.log(newName1, newName2);
+```
+
+>혼란스럽지만 여기 콜론은 타입을 나타내지 않습니다. 타입을 지정하는 경우 전체 destructuring 된 후에 타입을 지정해야 합니다.
+```javascript
+let { a, b }: { a: string, b: number } = o;
+```
+`foo 12`
+
+### 기본값 지정
+```javascript
+function keepWholeObject(wholeObject: { a: string, b?: number }) {
+    let { a, b = 1001 } = wholeObject;
+}
+```
+
+### Function 선언
+```javascript
+type C = { a: string, b?: number }
+function f({ a, b }: C): void {
+    // ...
+}
+```
+>Parameter의 기본값을 지정하는 것이 더 일반적이며, Destructuring시 정확한 기본값을 가져 오는 것은 까다로울 수 있습니다. 우선, 기본값 앞에 타입을 적어야 하는 것을 잊지 말아야 합니다.
+```javascript
+function f({ a, b } = { a: "", b: 0 }): void {
+    // ...
+}
+f(); // ok, default to { a: "", b: 0 }
+```
+
+```javascript
+function f({ a, b = 0 } = { a: "" }): void {
+    // ...
+}
+f({ a: "yes" }); // ok, default b = 0
+f(); // ok, default to { a: "" }, which then defaults b = 0
+f({}); // error, 'a' is required if you supply an argument
+```
+>조심해서 Destructuring을 사용하십시오. 앞의 예제에서 보여 주듯이 단순한 Destructuring 표현을 제외하고는 혼란스러울 수 있습니다. 특히 이름 바꾸기, 기본값, type annotation을 사용하지 않아도 이해하기 힘든 깊이 중첩된 Destructuring에서는 특히 그렇습니다. Destructuring 표현은 단순하면서 최소한 유지하십시오. 언제든지 여러분이 생성한 Desctructuring을 할당해서 사용할 수 있습니다.
+
+## Spread
+>Spread 연산자는 Destructuring의 반대입니다. 배열을 다른 배열로 펼치거나(Spread) 객체를 다른 객체로 퍼뜨릴(Spread) 수 있습니다.
+
+```javascript
+let first = [1, 2];
+let second = [3, 4];
+let bothPlus = [0, ...first, ...second, 5];
+```
+`[0, 1, 2, 3, 4, 5]`
+>객체 Spread
+```javascript
+let defaults = { food: "spicy", price: "$$", ambiance: "noisy" };
+let search = { ...defaults, food: "rich" };
+
+console.log(search);
+```
+`{ defaults: { food: 'spicy', price: '$$', ambiance: 'noisy' },
+  food: 'rich' }`
+
+>객체 Spread에는 몇 가지 다른 놀라운 limit
+1. 자신의 Enumerable property(열거 가능한 속성)만 포함됩니다. 이는 객체의 인스턴스를 Spread 할 때 메서드가 손실된다는 것을 의미합니다
+2. Typescript 컴파일러는 generic function의 Parameter 변수의 스프레드를 허용하지 않습니다. 이 기능은 향후 버전에서 지원될 것으로 예상됩니다.
+```javascript
+class C {
+  p = 12;
+  m() {
+  }
+}
+let c = new C();
+let clone = { ...c };
+clone.p; // ok
+clone.m(); // error!
+```
