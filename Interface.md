@@ -46,7 +46,8 @@ myArray[2] = "Mallory"; // error!
 _Index signature_ 이 읽기 전용이기 때문에 `myArray[2]`에 값을 설정할 수 없습니다.
 
 
-[별해](https://hyunseob.github.io/2016/10/17/typescript-interface/)
+[별해1](https://hyunseob.github.io/2016/10/17/typescript-interface/)
+
 
 JavaScript의 객체는 프로퍼티 접근자(Property accessor)를 두 가지 제공한다. 하나는 점 표기법(Dot notation)이고, 다른 하나는 괄호 표기법(Bracket notation)이다. 기본적으로 점 표기법을 자주 사용하기는 하지만, 동적으로 프로퍼티에 접근하려는 경우 문자열으로 프로퍼티에 접근할 수 있는 괄호 표기법을 사용하기도 한다.
 
@@ -76,3 +77,17 @@ Object.keys(dict)
 .forEach(k => console.log(dict[k])); // OK
 ```
 위에 새로 추가된 인터페이스 내부 `[key: string]: any`라는 문장이 바로 인덱스 시그니처다. 괄호 표현법과 함께 `string`으로 접근하게 되면 `any`타입의 무언가를 돌려줄 것이라는 의미다. 여기서는 묵시적으로 `any` 타입을 리턴하지 않으므로 에러가 발생하지 않는다. 하지만 키 값으로 `number`나 `Symbol` 같은 다른 타입을 넘기게 되면 다시 에러가 발생하기 때문에 마찬가지로 필요하다면 인덱스 시그니처를 정의해야 한다.
+
+[별해2](http://blog.powerumc.kr/497)
+
+Cars 인터페이스가 배열/컬렉션 객체가 아니지만, 마치 배열/컬렉션 객체의 아이템을 가져오는 것처럼, 인덱서를 사용할 수 있다.
+```typescript
+interface Cars {
+    [num: number]: string;
+}
+ 
+let cars: Cars;
+cars = ["Cadillac", "Benz", "BMW", "Audi"];
+ 
+console.log(cars[0]);
+```
